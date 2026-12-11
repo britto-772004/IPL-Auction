@@ -181,6 +181,7 @@ export interface AuctionState {
   timer_started_at: string | null
   timer_deadline_at: string | null
   paused_remaining_ms: number | null
+  next_player_at: string | null
   last_result: LastResult | null
   version: number
 }

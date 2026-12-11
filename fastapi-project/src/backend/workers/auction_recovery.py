@@ -6,6 +6,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from backend.core.constants import AuctionStatus, Collection
 from backend.core.time import utc_now
+from backend.modules.auction.service import bring_up_next_player
 from backend.modules.auction.settlement import (
     extend_stale_deadlines,
     settle_current_player,
@@ -40,10 +41,33 @@ async def settle_expired_rooms(db: AsyncDatabase) -> None:
             logger.exception("Settlement failed for room %s", room["_id"])
 
 
+async def advance_ready_rooms(db: AsyncDatabase) -> None:
+    """Bring up the next player in rooms whose post-result pause has elapsed."""
+    rooms = (
+        await db[Collection.AUCTION_ROOMS]
+        .find(
+            {
+                "auction_state.status": AuctionStatus.LIVE.value,
+                "auction_state.current_player_id": None,
+                "auction_state.next_player_at": {"$ne": None, "$lte": utc_now()},
+            },
+            {"_id": 1},
+        )
+        .to_list()
+    )
+    for room in rooms:
+        try:
+            events = await bring_up_next_player(db, room["_id"], None, automatic=True)
+            await publish_events(db, events)
+        except Exception:
+            logger.exception("Auto-advance failed for room %s", room["_id"])
+
+
 async def _timer_loop(db: AsyncDatabase) -> None:
     while True:
         try:
             await settle_expired_rooms(db)
+            await advance_ready_rooms(db)
         except Exception:
             logger.exception("Auction timer loop error")
         await asyncio.sleep(TIMER_POLL_SECONDS)

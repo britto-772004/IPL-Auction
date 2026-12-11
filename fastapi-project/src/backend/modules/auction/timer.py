@@ -2,6 +2,10 @@ from datetime import datetime, timedelta
 
 MIN_RESUME_MS = 3_000
 RECOVERY_GRACE_MS = 2_000
+# Pause between a hammer falling and the next player coming up, so the sold /
+# unsold result and its sound can play out before the next lot.
+AUTO_ADVANCE_SECONDS = 8
+AUTO_START_SECONDS = 3
 
 
 def deadline_after(now: datetime, seconds: int) -> datetime:

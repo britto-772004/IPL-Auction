@@ -70,6 +70,13 @@ export interface ActivityItem {
   at: string
 }
 
+export interface LastSettled {
+  player: RoomPlayer
+  outcome: "sold" | "unsold"
+  team: RoomTeam | null
+  price: number | null
+}
+
 export type ConnectionStatus = "idle" | "connecting" | "open" | "reconnecting" | "closed" | "unauthorized"
 
 export type Effect =
@@ -77,4 +84,5 @@ export type Effect =
   | { kind: "toast"; level: "success" | "error" | "info"; message: string }
   | { kind: "invalidate"; scopes: ("upcoming" | "sold" | "unsold" | "leaderboard" | "events" | "squads")[] }
   | { kind: "bid-settled"; requestId: string | null }
+  | { kind: "sound"; sound: "sold" | "unsold" | "next" }
   | { kind: "kicked" }

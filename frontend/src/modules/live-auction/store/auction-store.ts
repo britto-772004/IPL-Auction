@@ -6,6 +6,7 @@ import type {
   BidAcceptedData,
   ConnectionStatus,
   Effect,
+  LastSettled,
   LeaderboardData,
   ParticipantData,
   PlayerAnnouncedData,
@@ -29,6 +30,7 @@ interface LiveAuctionState {
   bids: Bid[]
   activity: ActivityItem[]
   leaderboard: LeaderboardEntry[] | null
+  lastSettled: LastSettled | null
   clockOffsetMs: number
   seen: string[]
   pendingBid: { requestId: string; amount: number } | null
@@ -46,6 +48,7 @@ const initial = {
   bids: [],
   activity: [],
   leaderboard: null,
+  lastSettled: null,
   clockOffsetMs: 0,
   seen: [],
   pendingBid: null,
@@ -119,6 +122,7 @@ export const useLiveAuctionStore = create<LiveAuctionState>()((set, get) => ({
             },
           },
           bids: [],
+          lastSettled: null,
           activity: pushActivity(current.activity, {
             id: message.event_id ?? at,
             kind: "announced",
@@ -134,6 +138,7 @@ export const useLiveAuctionStore = create<LiveAuctionState>()((set, get) => ({
           priority: "high",
           text: `Next player, ${snapshot.full_name}, ${CATEGORY_LABELS[snapshot.category]}, base price ${speakableAmount(snapshot.base_price)}.`,
         })
+        effects.push({ kind: "sound", sound: "next" })
         effects.push({ kind: "invalidate", scopes: ["upcoming"] })
         break
       }
@@ -197,6 +202,7 @@ export const useLiveAuctionStore = create<LiveAuctionState>()((set, get) => ({
               },
             },
             bids: [],
+            lastSettled: { player: data.room_player, outcome: "sold", team: data.team, price: data.sold_price },
           })
         }
         set((latest) => ({
@@ -216,6 +222,7 @@ export const useLiveAuctionStore = create<LiveAuctionState>()((set, get) => ({
           priority: "high",
           text: `Sold! ${name} goes to ${data.team.name} for ${speakableAmount(data.sold_price)}.`,
         })
+        effects.push({ kind: "sound", sound: "sold" })
         effects.push({ kind: "invalidate", scopes: ["sold", "squads"] })
         break
       }
@@ -236,6 +243,7 @@ export const useLiveAuctionStore = create<LiveAuctionState>()((set, get) => ({
               },
             },
             bids: [],
+            lastSettled: { player: data.room_player, outcome: "unsold", team: null, price: null },
           })
         }
         set((latest) => ({
@@ -252,6 +260,7 @@ export const useLiveAuctionStore = create<LiveAuctionState>()((set, get) => ({
           priority: "high",
           text: `${name} is unsold.`,
         })
+        effects.push({ kind: "sound", sound: "unsold" })
         effects.push({ kind: "invalidate", scopes: ["unsold"] })
         break
       }

@@ -7,6 +7,7 @@ import { AuctionSocket } from "@/modules/live-auction/services/auction-socket"
 import { useLiveAuctionStore } from "@/modules/live-auction/store/auction-store"
 import type { Effect } from "@/modules/live-auction/types"
 import { announcer } from "@/modules/live-auction/voice/announcer"
+import { playSound } from "@/modules/live-auction/voice/sounds"
 import { useAuthStore } from "@/stores/auth-store"
 import { getRoomToken } from "@/stores/room-session-store"
 
@@ -33,6 +34,9 @@ export function useAuctionConnection(roomId: string, mode: ConnectionMode | null
     const runEffects = (effects: Effect[]) => {
       for (const effect of effects) {
         switch (effect.kind) {
+          case "sound":
+            playSound(effect.sound)
+            break
           case "announce":
             announcer.enqueue(effect.key, effect.text, effect.priority)
             break

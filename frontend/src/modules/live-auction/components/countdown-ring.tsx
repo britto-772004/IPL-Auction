@@ -5,9 +5,10 @@ interface CountdownRingProps {
   totalSeconds: number
   paused?: boolean
   size?: number
+  onDark?: boolean
 }
 
-export function CountdownRing({ remainingMs, totalSeconds, paused = false, size = 96 }: CountdownRingProps) {
+export function CountdownRing({ remainingMs, totalSeconds, paused = false, size = 96, onDark = false }: CountdownRingProps) {
   const stroke = 7
   const radius = (size - stroke) / 2
   const circumference = 2 * Math.PI * radius
@@ -24,7 +25,7 @@ export function CountdownRing({ remainingMs, totalSeconds, paused = false, size 
       aria-label={paused ? `Paused with ${seconds} seconds left` : `${seconds} seconds left`}
     >
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" strokeWidth={stroke} className="stroke-muted" />
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" strokeWidth={stroke} className={onDark ? "stroke-white/15" : "stroke-muted"} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -36,7 +37,7 @@ export function CountdownRing({ remainingMs, totalSeconds, paused = false, size 
           strokeDashoffset={circumference * (1 - fraction)}
           className={cn(
             "transition-[stroke-dashoffset] duration-100 ease-linear",
-            paused ? "stroke-warning" : urgent ? "stroke-destructive" : "stroke-primary",
+            paused ? "stroke-warning" : urgent ? "stroke-destructive" : onDark ? "stroke-gold" : "stroke-primary",
           )}
         />
       </svg>
@@ -44,12 +45,13 @@ export function CountdownRing({ remainingMs, totalSeconds, paused = false, size 
         <span
           className={cn(
             "font-heading text-3xl font-bold tabular-nums leading-none",
+            onDark && !urgent && "text-white",
             urgent && "animate-pulse text-destructive",
           )}
         >
           {seconds}
         </span>
-        <span className="text-[10px] tracking-wide text-muted-foreground uppercase">{paused ? "paused" : "sec"}</span>
+        <span className={cn("text-[10px] tracking-wide uppercase", onDark ? "text-white/60" : "text-muted-foreground")}>{paused ? "paused" : "sec"}</span>
       </div>
     </div>
   )

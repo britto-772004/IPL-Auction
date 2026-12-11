@@ -22,6 +22,7 @@ from backend.modules.auction.common import (
 from backend.modules.auction.events import TIMER_EXTENDED, record_event
 from backend.modules.auction.queries import get_room
 from backend.modules.auction.timer import (
+    AUTO_ADVANCE_SECONDS,
     RECOVERY_GRACE_MS,
     deadline_after,
     remaining_ms,
@@ -123,6 +124,7 @@ async def settle_current_player(
                 room,
                 {
                     **CLEARED_PLAYER_FIELDS,
+                    "next_player_at": deadline_after(now, AUTO_ADVANCE_SECONDS),
                     "last_result": {
                         "room_player_id": current_id,
                         "outcome": "sold",
@@ -159,6 +161,7 @@ async def settle_current_player(
             room,
             {
                 **CLEARED_PLAYER_FIELDS,
+                "next_player_at": deadline_after(now, AUTO_ADVANCE_SECONDS),
                 "last_result": {"room_player_id": current_id, "outcome": "unsold"},
             },
         )

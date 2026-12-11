@@ -69,7 +69,7 @@ export function AuctioneerControls() {
               disabled={offline || state.player_counts.pending === 0}
               onClick={() => action("auctioneer_next_player")}
             >
-              <SkipForwardIcon /> Next player
+              <SkipForwardIcon /> {state.auction_state.next_player_at ? "Skip wait, next player now" : "Bring up next player"}
             </Button>
           )}
           {status === "live" && current && (
@@ -103,6 +103,9 @@ export function AuctioneerControls() {
             </Button>
           )}
         </div>
+        {status === "live" && !current && state.player_counts.pending > 0 && (
+          <p className="text-xs text-muted-foreground">Players come up automatically after each result.</p>
+        )}
         {status === "live" && !current && state.player_counts.pending === 0 && (
           <p className="text-xs text-muted-foreground">All players have been auctioned. Requeue unsold players or complete the auction.</p>
         )}

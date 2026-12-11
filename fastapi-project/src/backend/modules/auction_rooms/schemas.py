@@ -85,6 +85,7 @@ class AuctionStateOut(BaseModel):
     timer_started_at: datetime | None = None
     timer_deadline_at: datetime | None = None
     paused_remaining_ms: int | None = None
+    next_player_at: datetime | None = None
     last_result: LastResult | None = None
     version: int
 

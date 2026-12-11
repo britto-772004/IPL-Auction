@@ -22,6 +22,7 @@ from backend.modules.auction.common import (
 from backend.modules.auction.events import ROOM_UPDATED, record_event
 from backend.modules.auction.queries import get_room
 from backend.modules.auction.timer import (
+    AUTO_START_SECONDS,
     MIN_RESUME_MS,
     deadline_after,
     deadline_after_ms,
@@ -57,7 +58,13 @@ async def start_auction(db: AsyncDatabase, actor: RoomActor) -> list[dict[str, A
 
         await finalize_player_order(db, room, session)
         updated = await update_auction_state(
-            db, session, room, {"status": AuctionStatus.LIVE.value}
+            db,
+            session,
+            room,
+            {
+                "status": AuctionStatus.LIVE.value,
+                "next_player_at": deadline_after(utc_now(), AUTO_START_SECONDS),
+            },
         )
         await db[Collection.AUCTION_ROOMS].update_one(
             {"_id": room["_id"]}, {"$set": {"started_at": utc_now()}}, session=session
@@ -77,12 +84,31 @@ async def start_auction(db: AsyncDatabase, actor: RoomActor) -> list[dict[str, A
 
 async def next_player(db: AsyncDatabase, actor: RoomActor) -> list[dict[str, Any]]:
     actor.require_control()
+    return await bring_up_next_player(db, actor.room["_id"], actor.actor_id)
+
+
+async def bring_up_next_player(
+    db: AsyncDatabase,
+    room_id: ObjectId,
+    actor_id: ObjectId | None,
+    *,
+    automatic: bool = False,
+) -> list[dict[str, Any]]:
+    """Put the next pending player up for bidding.
+
+    The auction timer loop calls this with ``automatic=True`` once the pause after
+    a result has elapsed; controllers can also call it to skip the wait.
+    """
 
     async def apply(session: AsyncClientSession) -> list[dict[str, Any]]:
-        room = await get_room(db, actor.room["_id"], session)
+        room = await get_room(db, room_id, session)
         if _status(room) != AuctionStatus.LIVE:
+            if automatic:
+                return []
             raise BusinessRuleError("The auction must be live to bring up a player")
         if room["auction_state"].get("current_player_id"):
+            if automatic:
+                return []
             raise BusinessRuleError("Finish bidding on the current player first")
 
         candidate = await db[Collection.ROOM_PLAYERS].find_one(
@@ -91,6 +117,10 @@ async def next_player(db: AsyncDatabase, actor: RoomActor) -> list[dict[str, Any
             session=session,
         )
         if not candidate:
+            if automatic:
+                # Queue empty: stop scheduling; the controller can requeue or complete.
+                await update_auction_state(db, session, room, {"next_player_at": None})
+                return []
             raise BusinessRuleError(
                 "No players left. Requeue unsold players or complete the auction."
             )
@@ -113,6 +143,7 @@ async def next_player(db: AsyncDatabase, actor: RoomActor) -> list[dict[str, Any
                 "timer_deadline_at": deadline_after(
                     now, room["settings"]["bidding_timer_seconds"]
                 ),
+                "next_player_at": None,
                 "last_result": None,
             },
             {"auction_state.current_player_id": None},
@@ -121,7 +152,7 @@ async def next_player(db: AsyncDatabase, actor: RoomActor) -> list[dict[str, Any
             db,
             room["_id"],
             AuctionEventType.PLAYER_SELECTED,
-            actor.actor_id,
+            actor_id,
             {
                 "room_player": room_player_out(room_player).model_dump(mode="json"),
                 "auction_state": state_payload(updated),
@@ -170,6 +201,8 @@ async def resume_auction(db: AsyncDatabase, actor: RoomActor) -> list[dict[str, 
             raise BusinessRuleError("Only a paused auction can be resumed")
         state = room["auction_state"]
         fields: dict[str, Any] = {"status": AuctionStatus.LIVE.value}
+        if not state.get("current_player_id"):
+            fields["next_player_at"] = deadline_after(utc_now(), AUTO_START_SECONDS)
         if state.get("current_player_id"):
             now = utc_now()
             remaining = max(state.get("paused_remaining_ms") or 0, MIN_RESUME_MS)
@@ -260,7 +293,14 @@ async def withdraw_player(
         )
         if status == RoomPlayerStatus.CURRENT:
             updated = await update_auction_state(
-                db, session, room, {**CLEARED_PLAYER_FIELDS, "last_result": None}
+                db,
+                session,
+                room,
+                {
+                    **CLEARED_PLAYER_FIELDS,
+                    "next_player_at": deadline_after(utc_now(), AUTO_START_SECONDS),
+                    "last_result": None,
+                },
             )
         else:
             updated = await update_auction_state(db, session, room, {})

@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { announcer, speechSupported } from "@/modules/live-auction/voice/announcer"
+import { playSound } from "@/modules/live-auction/voice/sounds"
 import { useVoiceUnlocked } from "@/modules/live-auction/voice/use-voice-unlocked"
 import { useVoiceStore } from "@/modules/live-auction/voice/voice-store"
 
@@ -34,12 +35,11 @@ function sliderValue(value: number | readonly number[]): number {
 }
 
 export function VoiceSettings() {
-  const { enabled, rate, volume, voiceURI, setEnabled, setRate, setVolume, setVoiceURI } = useVoiceStore()
+  const { enabled, soundEnabled, rate, volume, voiceURI, setEnabled, setSoundEnabled, setRate, setVolume, setVoiceURI } =
+    useVoiceStore()
   const unlocked = useVoiceUnlocked()
   const voices = useVoices()
-  const active = enabled && unlocked
-
-  if (!speechSupported) return null
+  const active = soundEnabled || (enabled && unlocked)
 
   return (
     <Dialog>
@@ -50,12 +50,29 @@ export function VoiceSettings() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Voice announcements</DialogTitle>
+          <DialogTitle>Sound &amp; voice</DialogTitle>
           <DialogDescription>
-            Your browser reads out new players, bids and results. Settings are saved on this device only.
+            Hear a jingle when a player is sold or goes unsold, and have your browser read out new players, bids and results. Settings are saved on this device only.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-5">
+          <Field orientation="horizontal">
+            <Switch id="sound-enabled" checked={soundEnabled} onCheckedChange={setSoundEnabled} />
+            <FieldContent>
+              <FieldLabel htmlFor="sound-enabled">Sound effects</FieldLabel>
+              <FieldDescription>Sold fanfare, unsold trombone and a chime for each new player.</FieldDescription>
+            </FieldContent>
+          </Field>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" onClick={() => playSound("sold")}>
+              Preview sold
+            </Button>
+            <Button variant="outline" onClick={() => playSound("unsold")}>
+              Preview unsold
+            </Button>
+          </div>
+          {speechSupported && (
+            <>
           <Field orientation="horizontal">
             <Switch
               id="voice-enabled"
@@ -113,6 +130,8 @@ export function VoiceSettings() {
           >
             <Volume2Icon /> Test voice
           </Button>
+            </>
+          )}
         </div>
       </DialogContent>
     </Dialog>

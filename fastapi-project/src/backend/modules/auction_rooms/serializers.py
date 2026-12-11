@@ -26,6 +26,7 @@ def default_auction_state() -> dict[str, Any]:
         "timer_started_at": None,
         "timer_deadline_at": None,
         "paused_remaining_ms": None,
+        "next_player_at": None,
         "last_result": None,
         "version": 0,
     }
