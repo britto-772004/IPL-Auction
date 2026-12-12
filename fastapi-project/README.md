@@ -62,9 +62,9 @@ Each module keeps routes (`router.py`), business logic (`service.py`) and Pydant
    | `S3_PUBLIC_BASE_URL` | Base URL browsers use to load images (`{base}/{bucket}/images/...`) |
    | `LOG_LEVEL`, `LOKI_URL` | Logging |
    | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin account that `uv run db-seed` creates (prompted for when blank) |
-| `FRONTEND_BASE_URL`, `PASSWORD_RESET_TTL_MINUTES` | Origin used in password-reset links, and how long a link stays valid (default 30) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME` | Outgoing mail. For Gmail use `smtp.gmail.com` / `587` and a Google App Password |
-| `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | Grafana login (seeded on first start) |
+   | `FRONTEND_BASE_URL`, `PASSWORD_RESET_TTL_MINUTES` | Origin used in password-reset links, and how long a link stays valid (default 30) |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME` | Outgoing mail. For Gmail use `smtp.gmail.com` / `587` and a Google App Password |
+   | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | Grafana login (seeded on first start) |
 
    Image upload is disabled (HTTP 503) if the S3 settings are missing; image URLs can still be pasted.
 
@@ -78,10 +78,10 @@ Each module keeps routes (`router.py`), business logic (`service.py`) and Pydant
    - SeaweedFS serves S3 on **9000**. Its anonymous identity is read-only, so uploaded images are publicly viewable.
    - Grafana: http://localhost:3000, query `{service="backend"}` in Explore.
 
-3. **Install and seed the admin**
+3. **Install dependencies and seed the admin**
 
    ```bash
-   uv sync
+   uv sync                                       # installs all Python dependencies into .venv
    # Put ADMIN_EMAIL and ADMIN_PASSWORD (min 8 chars) in .env, then:
    uv run db-seed
    # Without them it prompts; --email / --password override .env
