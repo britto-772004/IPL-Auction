@@ -4,6 +4,7 @@ import {
   BarChart3Icon,
   ClipboardListIcon,
   LogOutIcon,
+  MessageCircleIcon,
   ShieldAlertIcon,
   Volume2Icon,
   WifiIcon,
@@ -28,6 +29,7 @@ import { ActivityFeed } from "@/modules/live-auction/components/activity-feed"
 import { AuctioneerControls } from "@/modules/live-auction/components/auctioneer-controls"
 import { BidPanel } from "@/modules/live-auction/components/bid-panel"
 import { CurrentPlayerCard } from "@/modules/live-auction/components/current-player-card"
+import { ChatPanel } from "@/modules/live-auction/components/chat-panel"
 import { ListLauncher } from "@/modules/live-auction/components/list-dialogs"
 import { TeamsPanel } from "@/modules/live-auction/components/teams-panel"
 import { useAuctionConnection, type ConnectionMode } from "@/modules/live-auction/hooks/use-auction-connection"
@@ -108,6 +110,20 @@ function CompletedPanel({ roomId }: { roomId: string }) {
   )
 }
 
+function ChatCard() {
+  const unread = useLiveAuctionStore((store) => store.unreadChat)
+  return (
+    <Card className="gap-0 py-0">
+      <CardHeader className="flex-row items-center gap-2 border-b border-primary/10 bg-gradient-to-r from-fuchsia-500/12 to-primary/12 py-3">
+        <MessageCircleIcon className="size-4 text-primary" />
+        <CardTitle className="bg-gradient-to-r from-fuchsia-500 to-primary bg-clip-text text-lg font-bold text-transparent">Live chat</CardTitle>
+        {unread > 0 && <span className="ml-auto rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground tabular-nums">{unread}</span>}
+      </CardHeader>
+      <ChatPanel className="h-[26rem]" />
+    </Card>
+  )
+}
+
 function LiveAuctionView({ roomId, onLeave }: { roomId: string; onLeave: () => void }) {
   const state = useLiveAuctionStore((store) => store.state)
   const me = useLiveAuctionStore((store) => store.me)
@@ -180,6 +196,7 @@ function LiveAuctionView({ roomId, onLeave }: { roomId: string; onLeave: () => v
 
           <aside className="hidden space-y-4 lg:block">
             <TeamsPanel />
+            {isDesktop && <ChatCard />}
             <Card>
               <CardHeader>
                 <CardTitle>Live activity</CardTitle>

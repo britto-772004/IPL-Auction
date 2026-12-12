@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 
 import { apiRequest } from "@/lib/api"
 import { liveKey } from "@/modules/live-auction/hooks/use-auction-connection"
+import type { ChatMessage } from "@/modules/live-auction/types"
 import type { AuctionEvent, LeaderboardEntry, RoomPlayer, Squad } from "@/types/api"
 
 export function useRoomList(roomId: string, scope: "upcoming" | "sold" | "unsold", enabled = true) {
@@ -33,5 +34,15 @@ export function useSquad(roomId: string, teamId: string | null) {
     queryKey: [...liveKey(roomId, "squads"), teamId],
     queryFn: () => apiRequest<Squad>(`/auction-rooms/${roomId}/teams/${teamId}/squad`, { auth: { roomId } }),
     enabled: teamId !== null,
+  })
+}
+
+export function useChatHistory(roomId: string) {
+  return useQuery({
+    queryKey: liveKey(roomId, "chat"),
+    queryFn: () => apiRequest<ChatMessage[]>(`/auction-rooms/${roomId}/chat`, { auth: { roomId }, query: { limit: 100 } }),
+    // Always catch up on what was said while the panel was closed or the socket was down.
+    staleTime: 0,
+    refetchOnMount: "always",
   })
 }

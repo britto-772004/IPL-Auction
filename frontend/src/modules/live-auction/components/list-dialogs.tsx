@@ -1,17 +1,18 @@
 import { useState } from "react"
-import { ActivityIcon, ListOrderedIcon, ShieldIcon, TrophyIcon, UserCheckIcon, UserXIcon, UsersIcon, XIcon } from "lucide-react"
+import { ActivityIcon, ListOrderedIcon, MessageCircleIcon, ShieldIcon, TrophyIcon, UserCheckIcon, UserXIcon, UsersIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import { ActivityFeed } from "@/modules/live-auction/components/activity-feed"
+import { ChatPanel } from "@/modules/live-auction/components/chat-panel"
 import { LiveLeaderboard, SoldList, UnsoldList, UpcomingList } from "@/modules/live-auction/components/player-lists"
 import { TeamsPanel } from "@/modules/live-auction/components/teams-panel"
 import { useLiveAuctionStore } from "@/modules/live-auction/store/auction-store"
 
 type PlayerTab = "upcoming" | "sold" | "unsold" | "top"
-type Panel = "players" | "teams" | "activity"
+type Panel = "players" | "teams" | "activity" | "chat"
 
 interface TabConfig {
   key: PlayerTab
@@ -29,6 +30,7 @@ const TABS: TabConfig[] = [
 ]
 
 const SIDE_PANELS: Record<Exclude<Panel, "players">, { title: string; description: string; icon: React.ComponentType<{ className?: string }>; gradient: string }> = {
+  chat: { title: "Live chat", description: "Talk to everyone in the room. Reply to a message or react with an emoji.", icon: MessageCircleIcon, gradient: "from-fuchsia-500 to-primary" },
   teams: { title: "Teams", description: "Purses and squads. Tap a team for its full squad.", icon: ShieldIcon, gradient: "from-pink to-primary" },
   activity: { title: "Activity", description: "Every bid and result as it happens.", icon: ActivityIcon, gradient: "from-teal to-primary" },
 }
@@ -53,6 +55,7 @@ function TabBody({ tab }: { tab: PlayerTab }) {
  */
 export function ListLauncher() {
   const counts = useLiveAuctionStore((store) => store.state?.player_counts)
+  const unreadChat = useLiveAuctionStore((store) => store.unreadChat)
   const [open, setOpen] = useState(false)
   // Kept after closing so the popup doesn't change content while it fades out.
   const [panel, setPanel] = useState<Panel>("players")
@@ -96,7 +99,22 @@ export function ListLauncher() {
           <span className="relative hidden rounded-full bg-white/20 px-3 py-1 text-xs font-semibold sm:block">Open lists</span>
         </button>
 
-        {(Object.keys(SIDE_PANELS) as (keyof typeof SIDE_PANELS)[]).map((key) => {
+        <button
+          type="button"
+          onClick={() => show("chat")}
+          className="group relative col-span-2 flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-fuchsia-500 to-primary p-3.5 text-left text-white shadow-md shadow-fuchsia-500/30 transition-all hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-ring/50 focus-visible:outline-none lg:hidden"
+        >
+          <MessageCircleIcon className="absolute -right-2 -bottom-4 size-16 rotate-12 opacity-20" />
+          <MessageCircleIcon className="relative size-5 shrink-0" />
+          <span className="relative flex-1 font-heading font-bold">Live chat</span>
+          {unreadChat > 0 && (
+            <span className="relative flex h-6 min-w-6 items-center justify-center rounded-full bg-white px-1.5 text-xs font-black text-fuchsia-600 tabular-nums shadow">
+              {unreadChat > 99 ? "99+" : unreadChat}
+            </span>
+          )}
+        </button>
+
+        {(["teams", "activity"] as const).map((key) => {
           const item = SIDE_PANELS[key]
           return (
             <button
@@ -138,7 +156,9 @@ export function ListLauncher() {
             </DialogClose>
           </div>
 
-          {side ? (
+          {panel === "chat" ? (
+            <ChatPanel className="h-full bg-gradient-to-b from-primary/5 to-transparent" />
+          ) : side ? (
             <div className="overflow-y-auto bg-gradient-to-b from-primary/5 to-transparent p-4 sm:p-6">
               {panel === "teams" ? <TeamsPanel className="border-0 bg-transparent p-0 shadow-none ring-0" /> : <ActivityFeed />}
             </div>

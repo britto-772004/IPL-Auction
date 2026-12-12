@@ -4,6 +4,7 @@ import { CATEGORY_LABELS, formatINR, speakableAmount } from "@/lib/format"
 import type {
   ActivityItem,
   BidAcceptedData,
+  ChatMessage,
   ConnectionStatus,
   Effect,
   LastSettled,
@@ -15,6 +16,7 @@ import type {
   ServerMessage,
   TimerData,
 } from "@/modules/live-auction/types"
+import { useAuthStore } from "@/stores/auth-store"
 import type { AuctionState, Bid, FullState, LeaderboardEntry, Participant, RoomTeam } from "@/types/api"
 
 export const NO_TEAMS: RoomTeam[] = []
@@ -31,10 +33,17 @@ interface LiveAuctionState {
   activity: ActivityItem[]
   leaderboard: LeaderboardEntry[] | null
   lastSettled: LastSettled | null
+  chat: ChatMessage[]
+  unreadChat: number
+  /** How many chat panels are on screen right now; unread only counts while it's 0. */
+  chatViewers: number
   clockOffsetMs: number
   seen: string[]
   pendingBid: { requestId: string; amount: number } | null
   setConnection: (status: ConnectionStatus) => void
+  mergeChat: (messages: ChatMessage[]) => void
+  setChatViewer: (delta: 1 | -1) => void
+  markChatRead: () => void
   setPendingBid: (pending: { requestId: string; amount: number } | null) => void
   receive: (message: ServerMessage) => Effect[]
   reset: () => void
@@ -49,6 +58,9 @@ const initial = {
   activity: [],
   leaderboard: null,
   lastSettled: null,
+  chat: [],
+  unreadChat: 0,
+  chatViewers: 0,
   clockOffsetMs: 0,
   seen: [],
   pendingBid: null,
@@ -67,11 +79,23 @@ function withAuctionState(state: FullState, auctionState: AuctionState): FullSta
   return { ...state, auction_state: auctionState, room: { ...state.room, status: auctionState.status } }
 }
 
+const MAX_CHAT = 300
+
+function mergeMessages(existing: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
+  const byId = new Map(existing.map((message) => [message.id, message]))
+  for (const message of incoming) byId.set(message.id, message)
+  return [...byId.values()].sort((a, b) => a.created_at.localeCompare(b.created_at)).slice(-MAX_CHAT)
+}
+
 export const useLiveAuctionStore = create<LiveAuctionState>()((set, get) => ({
   ...initial,
   setConnection: (connection) => set({ connection }),
   setPendingBid: (pendingBid) => set({ pendingBid }),
-  reset: () => set({ ...initial }),
+  reset: () => set((current) => ({ ...initial, chatViewers: current.chatViewers })),
+  mergeChat: (messages) =>
+    set((current) => ({ chat: mergeMessages(current.chat, messages) })),
+  setChatViewer: (delta) => set((current) => ({ chatViewers: Math.max(0, current.chatViewers + delta) })),
+  markChatRead: () => set({ unreadChat: 0 }),
 
   receive: (message) => {
     const effects: Effect[] = []
@@ -96,6 +120,24 @@ export const useLiveAuctionStore = create<LiveAuctionState>()((set, get) => ({
         seen,
       })
       effects.push({ kind: "invalidate", scopes: ["upcoming", "sold", "unsold", "leaderboard", "events"] })
+      return effects
+    }
+
+    if (message.type === "chat_message") {
+      const incoming = (message.data as unknown as { message: ChatMessage }).message
+      const selfId = current.me?.id ?? useAuthStore.getState().user?.id
+      const unread = incoming.author_id !== selfId && current.chatViewers === 0
+      set({
+        chat: mergeMessages(current.chat, [incoming]),
+        unreadChat: unread && !current.chat.some((item) => item.id === incoming.id) ? current.unreadChat + 1 : current.unreadChat,
+      })
+      return effects
+    }
+    if (message.type === "chat_reaction") {
+      const data = message.data as unknown as { message_id: string; reactions: Record<string, string[]> }
+      set({
+        chat: current.chat.map((item) => (item.id === data.message_id ? { ...item, reactions: data.reactions } : item)),
+      })
       return effects
     }
 

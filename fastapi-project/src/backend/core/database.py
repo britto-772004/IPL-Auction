@@ -65,6 +65,9 @@ INDEXES: dict[Collection, list[IndexModel]] = {
         IndexModel([("room_id", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel([("published_at", ASCENDING), ("created_at", ASCENDING)]),
     ],
+    Collection.CHAT_MESSAGES: [
+        IndexModel([("room_id", ASCENDING), ("_id", DESCENDING)]),
+    ],
     Collection.TEAM_LINEUPS: [
         IndexModel([("room_id", ASCENDING), ("room_team_id", ASCENDING)], unique=True),
     ],

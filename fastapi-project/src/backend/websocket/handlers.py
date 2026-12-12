@@ -13,6 +13,7 @@ from backend.core.exceptions import AppError
 from backend.modules.auction import bidding, service
 from backend.modules.auction.settlement import settle_current_player
 from backend.modules.auction.state import build_full_state
+from backend.modules.chat import service as chat
 from backend.modules.participants.dependencies import RoomActor
 from backend.modules.participants.schemas import ParticipantOut
 from backend.modules.participants.service import set_connection_state
@@ -122,6 +123,43 @@ async def _handle_message(
             )
             return actor
         await publish_events(db, events)
+        return actor
+
+    if message_type in ("chat_send", "chat_react"):
+        actor = await refresh_actor(db, actor)
+        try:
+            if message_type == "chat_send":
+                sent = await chat.send_message(
+                    db, actor, message.get("text"), message.get("reply_to_id")
+                )
+                event = ServerEvent.CHAT_MESSAGE
+                payload = {"message": sent.model_dump(mode="json")}
+            else:
+                reacted = await chat.toggle_reaction(
+                    db, actor, message.get("message_id"), message.get("emoji")
+                )
+                event = ServerEvent.CHAT_REACTION
+                payload = {
+                    "message_id": reacted.id,
+                    "reactions": reacted.reactions,
+                }
+        except AppError as exc:
+            await manager.send(
+                connection,
+                envelope(
+                    ServerEvent.ERROR,
+                    {
+                        "request_id": request_id,
+                        "code": exc.code,
+                        "message": exc.message,
+                    },
+                ),
+            )
+            return actor
+        await manager.broadcast(
+            str(actor.room["_id"]),
+            envelope(event, {**payload, "request_id": request_id}),
+        )
         return actor
 
     action = CONTROL_ACTIONS.get(str(message_type))

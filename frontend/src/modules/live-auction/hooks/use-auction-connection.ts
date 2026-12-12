@@ -71,7 +71,11 @@ export function useAuctionConnection(roomId: string, mode: ConnectionMode | null
         return token ? { access_token: token } : null
       },
       onMessage: (message) => runEffects(useLiveAuctionStore.getState().receive(message)),
-      onStatus: (status) => useLiveAuctionStore.getState().setConnection(status),
+      onStatus: (status) => {
+        useLiveAuctionStore.getState().setConnection(status)
+        // Catch up on chat that was sent while we were offline.
+        if (status === "open") void client.invalidateQueries({ queryKey: liveKey(roomId, "chat") })
+      },
     })
     socketRef.current = socket
     void socket.connect()

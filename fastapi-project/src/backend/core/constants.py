@@ -17,6 +17,7 @@ class Collection(StrEnum):
     BIDS = "bids"
     AUCTION_EVENTS = "auction_events"
     TEAM_LINEUPS = "team_lineups"
+    CHAT_MESSAGES = "chat_messages"
 
 
 class UserRole(StrEnum):

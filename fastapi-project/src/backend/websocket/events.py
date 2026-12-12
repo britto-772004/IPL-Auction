@@ -24,6 +24,8 @@ class ServerEvent:
     PLAYER_SOLD = "player_sold"
     PLAYER_UNSOLD = "player_unsold"
     TEAM_UPDATED = "team_updated"
+    CHAT_MESSAGE = "chat_message"
+    CHAT_REACTION = "chat_reaction"
     LEADERBOARD_UPDATED = "leaderboard_updated"
     AUCTION_PAUSED = "auction_paused"
     AUCTION_RESUMED = "auction_resumed"

@@ -18,6 +18,7 @@ from backend.core.logging import setup_logging
 from backend.modules.auction.router import router as auction_router
 from backend.modules.auction_rooms.router import router as auction_rooms_router
 from backend.modules.auth.router import router as auth_router
+from backend.modules.chat.router import router as chat_router
 from backend.modules.dashboard.router import router as dashboard_router
 from backend.modules.imports.router import router as imports_router
 from backend.modules.lineups.router import router as lineups_router
@@ -79,6 +80,7 @@ for api_router in (
     uploads_router,
     teams_router,
     imports_router,
+    chat_router,
     players_router,
     participants_router,
     auction_rooms_router,

@@ -70,6 +70,23 @@ export interface ActivityItem {
   at: string
 }
 
+export interface ChatMessage {
+  id: string
+  author_id: string
+  author_name: string
+  /** "admin", or the participant's role */
+  author_role: string
+  team_id: string | null
+  text: string
+  reply_to: { id: string; author_name: string; text: string } | null
+  /** emoji -> ids of everyone who reacted with it */
+  reactions: Record<string, string[]>
+  created_at: string
+}
+
+export const CHAT_REACTIONS = ["👍", "👏", "🔥", "😂", "😮", "😢", "❤️", "🎉"] as const
+export const CHAT_MAX_LENGTH = 500
+
 export interface LastSettled {
   player: RoomPlayer
   outcome: "sold" | "unsold"
