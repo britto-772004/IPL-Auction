@@ -4,7 +4,9 @@ import { AdminLayout } from "@/components/layout/admin-layout"
 import { PublicLayout } from "@/components/layout/public-layout"
 import { NotFoundPage } from "@/components/shared/not-found-page"
 import { LoadingState } from "@/components/shared/states"
+import { ForgotPasswordPage } from "@/modules/auth/forgot-password-page"
 import { LoginPage } from "@/modules/auth/login-page"
+import { ResetPasswordPage } from "@/modules/auth/reset-password-page"
 import { RequireAdmin } from "@/modules/auth/require-admin"
 
 const page = <T extends Record<string, unknown>>(load: () => Promise<T>, name: keyof T) => async () => ({
@@ -13,6 +15,8 @@ const page = <T extends Record<string, unknown>>(load: () => Promise<T>, name: k
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
+  { path: "/forgot-password", element: <ForgotPasswordPage /> },
+  { path: "/reset-password", element: <ResetPasswordPage /> },
   {
     path: "/auction/:roomId",
     lazy: page(() => import("@/modules/live-auction/live-auction-page"), "LiveAuctionPage"),

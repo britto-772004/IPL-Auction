@@ -11,6 +11,22 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=200)
 
 
+EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(max_length=254, pattern=EMAIL_PATTERN)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    password: str = Field(min_length=8, max_length=200)
+
+
+class MessageResponse(BaseModel):
+    message: str
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -20,6 +36,7 @@ class TokenResponse(BaseModel):
 class UserOut(BaseModel):
     id: ObjectIdStr = Field(validation_alias="_id")
     username: str
+    email: str | None = None
     role: UserRole
     is_active: bool
     created_at: datetime

@@ -20,6 +20,7 @@ export interface ApiErrorBody {
 export interface User {
   id: string
   username: string
+  email?: string | null
   role: "admin"
   is_active: boolean
   created_at: string

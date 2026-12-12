@@ -8,6 +8,17 @@ from backend.core.constants import Collection
 INDEXES: dict[Collection, list[IndexModel]] = {
     Collection.USERS: [
         IndexModel([("username", ASCENDING)], unique=True),
+        IndexModel(
+            [("email", ASCENDING)],
+            unique=True,
+            partialFilterExpression={"email": {"$type": "string"}},
+        ),
+    ],
+    Collection.PASSWORD_RESETS: [
+        IndexModel([("token_hash", ASCENDING)], unique=True),
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)]),
+        # Mongo removes expired reset tokens on its own.
+        IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0),
     ],
     Collection.TEAMS: [
         IndexModel([("name", ASCENDING)], unique=True),

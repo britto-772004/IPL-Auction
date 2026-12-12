@@ -61,7 +61,10 @@ Each module keeps routes (`router.py`), business logic (`service.py`) and Pydant
    | `S3_ENDPOINT_URL`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_BUCKET` | S3-compatible storage for player/team images |
    | `S3_PUBLIC_BASE_URL` | Base URL browsers use to load images (`{base}/{bucket}/images/...`) |
    | `LOG_LEVEL`, `LOKI_URL` | Logging |
-   | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | Grafana login (seeded on first start) |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin account that `uv run db-seed` creates (prompted for when blank) |
+| `FRONTEND_BASE_URL`, `PASSWORD_RESET_TTL_MINUTES` | Origin used in password-reset links, and how long a link stays valid (default 30) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME` | Outgoing mail. For Gmail use `smtp.gmail.com` / `587` and a Google App Password |
+| `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | Grafana login (seeded on first start) |
 
    Image upload is disabled (HTTP 503) if the S3 settings are missing; image URLs can still be pasted.
 
@@ -75,12 +78,16 @@ Each module keeps routes (`router.py`), business logic (`service.py`) and Pydant
    - SeaweedFS serves S3 on **9000**. Its anonymous identity is read-only, so uploaded images are publicly viewable.
    - Grafana: http://localhost:3000, query `{service="backend"}` in Explore.
 
-3. **Install and create the first admin**
+3. **Install and seed the admin**
 
    ```bash
    uv sync
-   uv run create-admin --username admin          # prompts for the password (min 8 chars)
+   # Put ADMIN_EMAIL and ADMIN_PASSWORD (min 8 chars) in .env, then:
+   uv run db-seed
+   # Without them it prompts; --email / --password override .env
    ```
+
+   `db-seed` creates the indexes and the admin account, signed in with the email. It is safe to run again: an existing admin with that email gets the new password (and is signed out everywhere). `create-admin --username ...` still works for a username-only admin, but that admin cannot use "forgot password".
 
 4. **Run**
 
@@ -97,7 +104,7 @@ All routes are under `/api/v1`. Errors always look like `{"error": {"code", "mes
 
 | Area | Routes |
 |---|---|
-| Auth | `POST /auth/login`, `/auth/refresh` (httpOnly cookie), `/auth/logout`, `GET /auth/me` |
+| Auth | `POST /auth/login`, `/auth/refresh` (httpOnly cookie), `/auth/logout`, `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/reset-password` |
 | Teams | `POST/GET /teams`, `GET/PATCH/DELETE /teams/{id}` (search, `is_active`, sort, pagination) |
 | Players | `POST/GET /players`, `GET/PATCH/DELETE /players/{id}`, `GET /players/options` |
 | Import | `GET /players/template`, `POST /players/import/preview` (xlsx), `POST /players/import/confirm` |

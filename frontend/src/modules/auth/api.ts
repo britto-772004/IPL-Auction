@@ -37,6 +37,29 @@ export function useLogin() {
   })
 }
 
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: (email: string) =>
+      apiRequest<{ message: string }>("/auth/forgot-password", { method: "POST", body: { email }, auth: "none" }),
+  })
+}
+
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: async (input: { token: string; password: string }) => {
+      const tokens = await apiRequest<TokenResponse>("/auth/reset-password", {
+        method: "POST",
+        body: input,
+        auth: "none",
+      })
+      useAuthStore.getState().setSession(tokens.access_token)
+      const user = await apiRequest<User>("/auth/me")
+      useAuthStore.getState().setSession(tokens.access_token, user)
+      return user
+    },
+  })
+}
+
 export function useLogout() {
   return useMutation({
     mutationFn: async () => {

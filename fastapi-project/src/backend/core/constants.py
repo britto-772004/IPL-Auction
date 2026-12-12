@@ -7,6 +7,7 @@ LAKH = 100_000
 
 class Collection(StrEnum):
     USERS = "users"
+    PASSWORD_RESETS = "password_resets"
     TEAMS = "teams"
     PLAYERS = "players"
     AUCTION_ROOMS = "auction_rooms"
