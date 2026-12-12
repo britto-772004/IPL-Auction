@@ -88,7 +88,7 @@ export function BidPanel({ className, compact = false }: { className?: string; c
   const quick = minimum === null ? [] : [minimum, minimum + increment, minimum + 2 * increment, minimum + 4 * increment]
 
   return (
-    <Card className={cn("border-primary/30", className)} size="sm">
+    <Card className={cn("bg-gradient-to-br from-primary/10 via-card to-pink/10 ring-2 ring-primary/30", className)} size="sm">
       <CardContent className="space-y-3">
         <div className={cn("flex items-center gap-3", compact && "hidden")}>
           <TeamLogo name={myTeam.name} shortName={myTeam.short_name} logoUrl={myTeam.logo_url} color={myTeam.primary_color} />

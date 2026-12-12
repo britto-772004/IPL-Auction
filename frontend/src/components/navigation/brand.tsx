@@ -12,13 +12,13 @@ interface BrandProps {
 export function Brand({ to = "/", className, compact = false }: BrandProps) {
   const content = (
     <>
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <GavelIcon className="size-4" />
+      <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 via-primary to-pink text-white shadow-lg shadow-primary/40 ring-1 ring-white/30">
+        <GavelIcon className="size-4.5" />
       </span>
       {!compact && (
         <span className="leading-tight">
           IPL Auction
-          <span className="block text-[11px] font-normal text-muted-foreground">Management Console</span>
+          <span className="block text-[11px] font-normal opacity-65">Management Console</span>
         </span>
       )}
     </>

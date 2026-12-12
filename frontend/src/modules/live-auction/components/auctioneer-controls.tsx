@@ -51,7 +51,7 @@ export function AuctioneerControls() {
   if (status === "completed" || status === "cancelled") return null
 
   return (
-    <Card size="sm" className="border-gold/50 bg-gold/5">
+    <Card size="sm" className="bg-gradient-to-br from-gold/20 via-card to-card ring-2 ring-gold/40">
       <CardContent className="space-y-2">
         <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           <GavelIcon className="size-3.5" /> Auctioneer controls

@@ -13,6 +13,7 @@
         var pref = saved.preference || "system"
         var dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
         if (dark) document.documentElement.classList.add("dark")
+        if (saved.palette) document.documentElement.dataset.palette = saved.palette
       } catch (e) {}
     </script>
   </head>

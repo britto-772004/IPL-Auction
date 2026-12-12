@@ -12,31 +12,48 @@ import { apiRequest } from "@/lib/api"
 import { CATEGORIES, CATEGORY_LABELS, STATUS_LABELS, formatDateTime } from "@/lib/format"
 import type { AuctionStatus, DashboardSummary } from "@/types/api"
 
+const TONES = {
+  primary: { tile: "from-primary to-[color-mix(in_oklch,var(--primary),var(--pink)_45%)]", glow: "shadow-primary/30", wash: "from-primary/12" },
+  pink: { tile: "from-pink to-[color-mix(in_oklch,var(--pink),var(--gold)_45%)]", glow: "shadow-pink/30", wash: "from-pink/12" },
+  teal: { tile: "from-teal to-[color-mix(in_oklch,var(--teal),var(--primary)_45%)]", glow: "shadow-teal/30", wash: "from-teal/14" },
+  gold: { tile: "from-gold to-orange-500", glow: "shadow-gold/35", wash: "from-gold/16" },
+} as const
+
 function StatCard({
   label,
   value,
   hint,
   icon: Icon,
+  tone,
 }: {
   label: string
   value: React.ReactNode
   hint?: string
   icon: React.ComponentType<{ className?: string }>
+  tone: keyof typeof TONES
 }) {
+  const colors = TONES[tone]
   return (
-    <Card size="sm">
+    <Card size="sm" className={`relative bg-gradient-to-br ${colors.wash} to-transparent transition-transform hover:-translate-y-0.5`}>
       <CardContent className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="mt-1 font-heading text-2xl font-semibold tabular-nums">{value}</p>
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className="mt-1 font-heading text-3xl font-bold tabular-nums">{value}</p>
           {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
         </div>
-        <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <Icon className="size-4" />
+        <span className={`flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br ${colors.tile} text-white shadow-lg ${colors.glow}`}>
+          <Icon className="size-5" />
         </span>
       </CardContent>
     </Card>
   )
+}
+
+const CATEGORY_BARS: Record<string, string> = {
+  batsman: "from-sky-400 to-blue-500",
+  wicket_keeper: "from-violet-400 to-purple-600",
+  all_rounder: "from-emerald-400 to-teal-500",
+  bowler: "from-orange-400 to-rose-500",
 }
 
 const STATUS_ORDER: AuctionStatus[] = ["live", "paused", "waiting", "draft", "completed", "cancelled"]
@@ -70,14 +87,15 @@ export function DashboardPage() {
       ) : summary.data ? (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Teams" value={summary.data.teams.active} hint={`${summary.data.teams.total} total`} icon={ShieldIcon} />
-            <StatCard label="Active players" value={summary.data.players.active} hint={`${summary.data.players.total} total`} icon={UsersIcon} />
-            <StatCard label="Overseas players" value={summary.data.overseas_players} hint="active, outside India" icon={GlobeIcon} />
+            <StatCard label="Teams" value={summary.data.teams.active} hint={`${summary.data.teams.total} total`} icon={ShieldIcon} tone="primary" />
+            <StatCard label="Active players" value={summary.data.players.active} hint={`${summary.data.players.total} total`} icon={UsersIcon} tone="pink" />
+            <StatCard label="Overseas players" value={summary.data.overseas_players} hint="active, outside India" icon={GlobeIcon} tone="teal" />
             <StatCard
               label="Live auctions"
               value={summary.data.rooms_by_status.live + summary.data.rooms_by_status.paused}
               hint={`${summary.data.rooms_by_status.completed} completed`}
               icon={GavelIcon}
+              tone="gold"
             />
           </div>
 
@@ -104,7 +122,7 @@ export function DashboardPage() {
                       <li key={room.id}>
                         <Link
                           to={`/rooms/${room.id}`}
-                          className="flex items-center gap-3 py-3 transition-colors hover:text-primary"
+                          className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-primary/8 hover:text-primary"
                         >
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-medium">{room.room_name}</p>
@@ -138,7 +156,7 @@ export function DashboardPage() {
                           <span className="tabular-nums text-muted-foreground">{count}</span>
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-muted">
-                          <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+                          <div className={`h-full rounded-full bg-gradient-to-r ${CATEGORY_BARS[category] ?? "from-primary to-pink"}`} style={{ width: `${percent}%` }} />
                         </div>
                       </div>
                     )
@@ -151,7 +169,7 @@ export function DashboardPage() {
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-2 text-sm">
                   {STATUS_ORDER.map((status) => (
-                    <div key={status} className="flex items-center justify-between rounded-lg bg-muted/60 px-3 py-2">
+                    <div key={status} className="flex items-center justify-between rounded-xl bg-primary/8 px-3 py-2 ring-1 ring-primary/10">
                       <span className="text-muted-foreground">{STATUS_LABELS[status]}</span>
                       <span className="font-medium tabular-nums">{summary.data.rooms_by_status[status]}</span>
                     </div>

@@ -73,7 +73,7 @@ function Stage({
   return (
     <section
       className={cn(
-        "relative isolate overflow-hidden rounded-3xl border border-white/10 bg-slate-950 text-white shadow-xl ring-1 ring-black/5",
+        "relative isolate overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[color-mix(in_oklch,var(--primary),black_80%)] via-[color-mix(in_oklch,var(--primary),black_87%)] to-[color-mix(in_oklch,var(--pink),black_92%)] text-white shadow-2xl shadow-primary/30 ring-1 ring-primary/30",
         className,
       )}
     >
@@ -245,7 +245,7 @@ function IdleStage() {
   }
 
   return (
-    <Stage glow={status === "paused" ? "#f59e0b" : "#6366f1"}>
+    <Stage glow={status === "paused" ? "#f59e0b" : "var(--primary)"}>
       <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
         <div className="flex size-16 items-center justify-center rounded-full border border-white/15 bg-white/10">{icon}</div>
         <p className="font-heading text-xl font-bold">{title}</p>

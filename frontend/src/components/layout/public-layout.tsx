@@ -5,10 +5,10 @@ import { ThemeToggle } from "@/components/theme/theme-toggle"
 
 export function PublicLayout() {
   return (
-    <div className="flex min-h-svh flex-col bg-background">
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur">
+    <div className="flex min-h-svh flex-col">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-primary/10 bg-background/75 px-4 backdrop-blur-md">
         <Brand to={null} compact />
-        <span className="font-heading font-semibold">IPL Auction</span>
+        <span className="bg-gradient-to-r from-primary to-pink bg-clip-text font-heading font-bold text-transparent">IPL Auction</span>
         <div className="ml-auto">
           <ThemeToggle />
         </div>

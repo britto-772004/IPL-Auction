@@ -35,10 +35,12 @@ const ICONS: Record<ActivityKind, React.ComponentType<{ className?: string }>> =
 }
 
 const TONES: Partial<Record<ActivityKind, string>> = {
-  sold: "text-success",
-  unsold: "text-destructive",
-  bid: "text-primary",
-  announced: "text-gold-foreground dark:text-gold",
+  sold: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
+  unsold: "bg-rose-500/15 text-rose-600 dark:text-rose-300",
+  bid: "bg-primary/15 text-primary",
+  announced: "bg-amber-400/20 text-amber-600 dark:text-amber-300",
+  started: "bg-sky-500/15 text-sky-600 dark:text-sky-300",
+  completed: "bg-violet-500/15 text-violet-600 dark:text-violet-300",
 }
 
 function fromEvent(event: AuctionEvent, teams: RoomTeam[]): ActivityItem | null {
@@ -115,8 +117,10 @@ export function ActivityFeed({ className }: { className?: string }) {
       {items.map((item) => {
         const Icon = ICONS[item.kind]
         return (
-          <li key={item.id} className="flex items-start gap-2.5 rounded-lg px-2 py-1.5 hover:bg-muted/50">
-            <Icon className={cn("mt-0.5 size-4 shrink-0 text-muted-foreground", TONES[item.kind])} />
+          <li key={item.id} className="flex items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-primary/8">
+            <span className={cn("mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground", TONES[item.kind])}>
+              <Icon className="size-3.5" />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm leading-snug">{item.title}</p>
               {item.detail && <p className="truncate text-xs text-muted-foreground">{item.detail}</p>}

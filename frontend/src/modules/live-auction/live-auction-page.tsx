@@ -17,10 +17,8 @@ import { StatusBadge } from "@/components/shared/identity"
 import { EmptyState, LoadingState } from "@/components/shared/states"
 import { ThemeToggle } from "@/components/theme/theme-toggle"
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { apiRequest } from "@/lib/api"
 import { ROLE_LABELS } from "@/lib/format"
@@ -30,7 +28,7 @@ import { ActivityFeed } from "@/modules/live-auction/components/activity-feed"
 import { AuctioneerControls } from "@/modules/live-auction/components/auctioneer-controls"
 import { BidPanel } from "@/modules/live-auction/components/bid-panel"
 import { CurrentPlayerCard } from "@/modules/live-auction/components/current-player-card"
-import { LiveLeaderboard, SoldList, UnsoldList, UpcomingList } from "@/modules/live-auction/components/player-lists"
+import { ListLauncher } from "@/modules/live-auction/components/list-dialogs"
 import { TeamsPanel } from "@/modules/live-auction/components/teams-panel"
 import { useAuctionConnection, type ConnectionMode } from "@/modules/live-auction/hooks/use-auction-connection"
 import { LiveAuctionContext } from "@/modules/live-auction/live-context"
@@ -80,7 +78,7 @@ function CompletedPanel({ roomId }: { roomId: string }) {
   const me = useLiveAuctionStore((store) => store.me)
   const isAdmin = useLiveAuctionStore((store) => store.isAdmin)
   return (
-    <Card className="border-primary/30 bg-primary/5">
+    <Card className="bg-gradient-to-br from-primary/12 via-card to-pink/10 ring-2 ring-primary/25">
       <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex-1">
           <p className="font-heading font-semibold">The auction is over</p>
@@ -135,7 +133,8 @@ function LiveAuctionView({ roomId, onLeave }: { roomId: string; onLeave: () => v
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-primary/15 bg-background/80 shadow-sm shadow-primary/10 backdrop-blur-md">
+        <div className="h-0.5 bg-gradient-to-r from-primary via-pink to-gold" />
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4">
           {isAdmin && (
             <ButtonLink to={`/rooms/${roomId}`} variant="ghost" size="icon" aria-label="Back to room console">
@@ -143,7 +142,9 @@ function LiveAuctionView({ roomId, onLeave }: { roomId: string; onLeave: () => v
             </ButtonLink>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate font-heading text-sm font-semibold sm:text-base">{state.room.room_name}</p>
+            <p className="truncate bg-gradient-to-r from-foreground to-primary bg-clip-text font-heading text-sm font-bold text-transparent sm:text-lg">
+              {state.room.room_name}
+            </p>
             <p className="truncate text-xs text-muted-foreground">
               {isAdmin ? "Admin" : me ? `${me.display_name} · ${ROLE_LABELS[me.role]}` : ""}
             </p>
@@ -174,48 +175,7 @@ function LiveAuctionView({ roomId, onLeave }: { roomId: string; onLeave: () => v
             {canControl && <AuctioneerControls />}
             {isManager && !completed && isDesktop && <BidPanel />}
             {completed && <CompletedPanel roomId={roomId} />}
-            <Card>
-              <CardContent>
-                <Tabs defaultValue="upcoming">
-                  <TabsList className="w-full justify-start overflow-x-auto">
-                    <TabsTrigger value="upcoming">
-                      Upcoming <Badge variant="secondary">{state.player_counts.pending}</Badge>
-                    </TabsTrigger>
-                    <TabsTrigger value="sold">
-                      Sold <Badge variant="secondary">{state.player_counts.sold}</Badge>
-                    </TabsTrigger>
-                    <TabsTrigger value="unsold">
-                      Unsold <Badge variant="secondary">{state.player_counts.unsold}</Badge>
-                    </TabsTrigger>
-                    <TabsTrigger value="leaderboard">Top buys</TabsTrigger>
-                    <TabsTrigger value="teams" className="lg:hidden">
-                      Teams
-                    </TabsTrigger>
-                    <TabsTrigger value="activity" className="lg:hidden">
-                      Activity
-                    </TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="upcoming" className="pt-2">
-                    <UpcomingList />
-                  </TabsContent>
-                  <TabsContent value="sold" className="pt-2">
-                    <SoldList />
-                  </TabsContent>
-                  <TabsContent value="unsold" className="pt-2">
-                    <UnsoldList />
-                  </TabsContent>
-                  <TabsContent value="leaderboard" className="pt-2">
-                    <LiveLeaderboard />
-                  </TabsContent>
-                  <TabsContent value="teams" className="pt-2 lg:hidden">
-                    <TeamsPanel className="border-0 p-0 shadow-none ring-0" />
-                  </TabsContent>
-                  <TabsContent value="activity" className="max-h-[60svh] overflow-y-auto pt-2 lg:hidden">
-                    <ActivityFeed />
-                  </TabsContent>
-                </Tabs>
-              </CardContent>
-            </Card>
+            <ListLauncher />
           </div>
 
           <aside className="hidden space-y-4 lg:block">
@@ -302,7 +262,7 @@ export function LiveAuctionPage() {
 
   return (
     <LiveAuctionContext.Provider value={contextValue}>
-      <div className="min-h-svh bg-background">
+      <div className="min-h-svh">
         <LiveAuctionView roomId={roomId} onLeave={leave} />
       </div>
     </LiveAuctionContext.Provider>

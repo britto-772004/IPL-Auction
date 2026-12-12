@@ -66,7 +66,8 @@ export function RoomsPage() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {rooms.data.items.map((room) => (
             <Link key={room.id} to={`/rooms/${room.id}`} className="group">
-              <Card size="sm" className="h-full transition-shadow group-hover:ring-primary/40">
+              <Card size="sm" className="h-full transition-all group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-primary/15 group-hover:ring-primary/40">
+                <div className={`-mt-(--card-spacing) h-1.5 bg-gradient-to-r ${room.auction_state.status === "live" ? "from-emerald-400 to-teal-500" : room.auction_state.status === "completed" ? "from-indigo-400 to-violet-500" : room.auction_state.status === "cancelled" ? "from-rose-400 to-orange-400" : "from-sky-400 to-pink"}`} />
                 <CardContent className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

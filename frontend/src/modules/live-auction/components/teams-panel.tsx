@@ -67,7 +67,7 @@ export function TeamsPanel({ className }: { className?: string }) {
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>Teams</CardTitle>
+        <CardTitle className="bg-gradient-to-r from-primary to-pink bg-clip-text text-lg font-bold text-transparent">Teams</CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
         {teams.map((team) => {
@@ -78,11 +78,12 @@ export function TeamsPanel({ className }: { className?: string }) {
               type="button"
               onClick={() => setSelected(team)}
               className={cn(
-                "w-full rounded-xl border p-3 text-left transition-colors hover:bg-muted/60",
-                team.team_id === leaderId && "border-primary ring-2 ring-primary/20",
-                team.team_id === myTeamId && "bg-primary/5",
+                "relative w-full overflow-hidden rounded-2xl border border-primary/10 bg-card/60 p-3 pl-4 text-left transition-all hover:-translate-y-px hover:border-primary/30 hover:shadow-md",
+                team.team_id === leaderId && "border-primary/60 bg-primary/8 shadow-lg shadow-primary/20 ring-2 ring-primary/30",
+                team.team_id === myTeamId && "bg-gradient-to-r from-primary/10 to-transparent",
               )}
             >
+              <span className="absolute inset-y-0 left-0 w-1.5" style={{ background: `linear-gradient(${team.primary_color}, ${team.secondary_color})` }} />
               <div className="flex items-center gap-2.5">
                 <TeamLogo name={team.name} shortName={team.short_name} logoUrl={team.logo_url} color={team.primary_color} />
                 <div className="min-w-0 flex-1">
@@ -103,7 +104,7 @@ export function TeamsPanel({ className }: { className?: string }) {
                 <ChevronRightIcon className="size-4 text-muted-foreground" />
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full" style={{ width: `${spent}%`, backgroundColor: team.primary_color }} />
+                <div className="h-full rounded-full" style={{ width: `${spent}%`, background: `linear-gradient(90deg, ${team.primary_color}, ${team.secondary_color})` }} />
               </div>
               <div className="mt-1.5 flex gap-3 text-[11px] text-muted-foreground tabular-nums">
                 <span>BAT {team.category_counts.batsman}</span>
