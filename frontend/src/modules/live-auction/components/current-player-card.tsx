@@ -73,7 +73,7 @@ function Stage({
   return (
     <section
       className={cn(
-        "relative isolate overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[color-mix(in_oklch,var(--primary),black_80%)] via-[color-mix(in_oklch,var(--primary),black_87%)] to-[color-mix(in_oklch,var(--pink),black_92%)] text-white shadow-2xl shadow-primary/30 ring-1 ring-primary/30",
+        "relative isolate flex min-h-[50svh] flex-col justify-center overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[color-mix(in_oklch,var(--primary),black_80%)] via-[color-mix(in_oklch,var(--primary),black_87%)] to-[color-mix(in_oklch,var(--pink),black_92%)] text-white shadow-2xl shadow-primary/30 ring-1 ring-primary/30 sm:min-h-0",
         className,
       )}
     >
@@ -91,7 +91,7 @@ function StatGrid({ stats }: { stats: PlayerStats }) {
   const entries = STAT_LABELS.filter(([key]) => stats[key] !== null && stats[key] !== undefined)
   if (entries.length === 0) return <p className="text-xs text-white/50">No statistics recorded.</p>
   return (
-    <dl className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+    <dl className="grid grid-cols-3 gap-2 max-sm:[&>*:nth-child(n+7)]:hidden sm:grid-cols-4 lg:grid-cols-6">
       {entries.map(([key, label]) => (
         <div key={key} className="rounded-xl border border-white/10 bg-white/5 px-2 py-2 text-center backdrop-blur-sm">
           <dt className="text-[10px] tracking-wider text-white/50 uppercase">{label}</dt>
@@ -170,7 +170,7 @@ function ResultStage() {
   return (
     <Stage glow={sold ? (team?.primary_color ?? "#34d399") : "#ef4444"} className={cn(!sold && "animate-[shake-x_0.5s_ease-out_0.35s_both]")}>
       {sold && <Confetti />}
-      <div className="flex flex-col items-center gap-5 px-4 py-8 text-center sm:py-10">
+      <div className="flex flex-col items-center gap-5 px-4 py-6 text-center sm:py-10">
         <div
           className={cn(
             "stage-motion animate-[stamp-in_0.55s_cubic-bezier(0.2,0.9,0.3,1.2)_both] rounded-xl border-4 px-7 py-1.5 font-heading text-5xl font-black tracking-[0.12em] uppercase sm:text-6xl",
@@ -246,7 +246,7 @@ function IdleStage() {
 
   return (
     <Stage glow={status === "paused" ? "#f59e0b" : "var(--primary)"}>
-      <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
+      <div className="flex flex-col items-center gap-3 px-4 py-8 text-center sm:py-12">
         <div className="flex size-16 items-center justify-center rounded-full border border-white/15 bg-white/10">{icon}</div>
         <p className="font-heading text-xl font-bold">{title}</p>
         {detail && <p className="max-w-sm text-sm text-white/60">{detail}</p>}
@@ -287,8 +287,8 @@ export function CurrentPlayerCard() {
 
   return (
     <Stage glow={glow}>
-      <div className="h-1.5" style={{ background: leader ? `linear-gradient(90deg, ${leader.primary_color}, ${leader.secondary_color})` : "rgba(255,255,255,0.12)" }} />
-      <div className="space-y-5 p-4 sm:p-6">
+      <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: leader ? `linear-gradient(90deg, ${leader.primary_color}, ${leader.secondary_color})` : "rgba(255,255,255,0.12)" }} />
+      <div className="space-y-3 p-4 pt-5 sm:space-y-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex items-center gap-1.5 rounded-full bg-red-500/90 px-2.5 py-0.5 text-xs font-bold tracking-wider uppercase">
             <span className="size-1.5 animate-pulse rounded-full bg-white" /> {paused ? "Paused" : "Live"}
@@ -298,9 +298,9 @@ export function CurrentPlayerCard() {
         </div>
 
         <div key={player.id} className="stage-motion flex animate-[rise-in_0.5s_ease-out_both] items-center gap-4 sm:gap-6">
-          <PlayerAvatar name={snapshot.full_name} imageUrl={snapshot.profile_image} size="xl" className="ring-4 ring-gold/60 shadow-[0_0_40px_-8px] shadow-gold/60" />
+          <PlayerAvatar name={snapshot.full_name} imageUrl={snapshot.profile_image} size="xl" className="size-16 ring-4 ring-gold/60 shadow-[0_0_40px_-8px] shadow-gold/60 sm:size-28" />
           <div className="min-w-0 flex-1 space-y-2">
-            <h2 className="font-heading text-3xl leading-tight font-black tracking-tight sm:text-5xl">{snapshot.full_name}</h2>
+            <h2 className="font-heading text-2xl leading-tight font-black tracking-tight sm:text-5xl">{snapshot.full_name}</h2>
             <PlayerMeta snapshot={snapshot} />
           </div>
           <div className="hidden sm:block">
@@ -321,7 +321,7 @@ export function CurrentPlayerCard() {
             <p className="text-xs font-medium tracking-wider text-white/60 uppercase">{auction.current_bid ? "Current bid" : "Opening bid"}</p>
             <p
               key={auction.current_bid ?? "base"}
-              className="stage-motion origin-left animate-[bid-bump_0.4s_ease-out] bg-gradient-to-r from-amber-200 via-gold to-amber-400 bg-clip-text font-heading text-4xl font-black tabular-nums text-transparent sm:text-6xl"
+              className="stage-motion origin-left animate-[bid-bump_0.4s_ease-out] bg-gradient-to-r from-amber-200 via-gold to-amber-400 bg-clip-text font-heading text-3xl font-black tabular-nums text-transparent sm:text-6xl"
               aria-live="polite"
             >
               {formatINR(auction.current_bid ?? snapshot.base_price)}
